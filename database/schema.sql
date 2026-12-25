@@ -1,0 +1,58 @@
+-- PLEDORA SQLite schema (offline-first local cache and C++ backend store)
+
+CREATE TABLE IF NOT EXISTS pledges (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  category TEXT NOT NULL,
+  title TEXT NOT NULL,
+  commitment TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS challenges (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  cadence TEXT NOT NULL,
+  category TEXT NOT NULL,
+  done INTEGER NOT NULL DEFAULT 0,
+  date_key TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS resources (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  category TEXT NOT NULL,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  detail TEXT NOT NULL,
+  region TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS bookmarks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  resource_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS quiz_results (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  score INTEGER NOT NULL,
+  total INTEGER NOT NULL,
+  taken_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS progress (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  pledge_count INTEGER NOT NULL DEFAULT 0,
+  challenges_done INTEGER NOT NULL DEFAULT 0,
+  quiz_best INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO progress (id) VALUES (1);
