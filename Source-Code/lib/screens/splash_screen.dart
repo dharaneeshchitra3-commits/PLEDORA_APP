@@ -44,10 +44,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.deepMaroon, AppColors.earthyBrown, AppColors.terracotta],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+          image: DecorationImage(
+            image: AssetImage('assets/images/splash_art.png'),
+            fit: BoxFit.cover,
           ),
         ),
         child: Center(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/app_config.dart';
 import '../data/app_store.dart';
 import '../data/seed_data.dart';
+import '../widgets/heritage_banner.dart';
 
 class DashboardScreen extends StatelessWidget {
   final AppStore store;
@@ -19,6 +20,12 @@ class DashboardScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
           children: [
             _HeroBanner(progress: progress, store: store),
+            const SizedBox(height: 14),
+            HeritageBannerCard(
+              title: 'Living Heritage',
+              subtitle: 'Explore the traditions that connect us — tap to take a pledge',
+              onTap: () => onNavigate(1),
+            ),
             const SizedBox(height: 18),
             _SectionTitle(title: 'Today\'s Preservation Message', icon: Icons.auto_stories_outlined),
             Card(
