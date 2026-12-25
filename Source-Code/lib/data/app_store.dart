@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import '../models/models.dart';
+import 'api_client.dart';
 import 'local_database.dart';
 import 'seed_data.dart';
 
@@ -12,6 +14,11 @@ class AppStore extends ChangeNotifier {
   Set<int> bookmarks = {};
 
   bool _loaded = false;
+  final ApiClient api;
+  bool online = false;
+  String? lastSyncError;
+
+  AppStore({ApiClient? api}) : api = api ?? ApiClient();
 
   Future<void> load() async {
     final db = LocalDatabase.instance;
@@ -25,6 +32,34 @@ class AppStore extends ChangeNotifier {
     quizResults = await db.getQuizResults();
     _loaded = true;
     notifyListeners();
+    unawaited(syncFromServer());
+  }
+
+  Future<void> syncFromServer() async {
+    try {
+      await api.health();
+      online = true;
+      final remoteResources = await api.getResources();
+      if (remoteResources.isNotEmpty) {
+        SeedData.mergeRemoteResources(remoteResources);
+      }
+      lastSyncError = null;
+    } on ApiException catch (e) {
+      online = false;
+      lastSyncError = e.message;
+    } catch (_) {
+      online = false;
+      lastSyncError = 'Unable to reach API';
+    }
+    notifyListeners();
+  }
+
+  void _mirror(Future<void> Function() call) {
+    if (!online) return;
+    call().catchError((Object e) {
+      lastSyncError = e.toString();
+      online = false;
+    });
   }
 
   Future<void> ensureLoaded() async {
@@ -46,9 +81,21 @@ class AppStore extends ChangeNotifier {
   Future<void> addPledge({required String category, required String title, required String commitment, String status = 'accepted'}) async {
     final now = LocalDatabase.now();
     final p = Pledge(category: category, title: title, commitment: commitment, status: status, createdAt: now, updatedAt: now);
-    await LocalDatabase.instance.insertPledge(p);
+    final id = await LocalDatabase.instance.insertPledge(p);
     pledges = await LocalDatabase.instance.getPledges();
     notifyListeners();
+    _mirror(() async {
+      final remote = await api.createPledge(
+        category: category, title: title, commitment: commitment, status: status,
+      );
+      final local = pledges.where((e) => e.id == id).firstOrNull;
+      final remoteId = (remote['id'] as num?)?.toInt();
+      if (local != null && remoteId != null) {
+        await LocalDatabase.instance.updatePledge(local.copyWith(id: remoteId));
+        pledges = await LocalDatabase.instance.getPledges();
+        notifyListeners();
+      }
+    });
   }
 
   Future<void> updatePledge(Pledge pledge) async {
@@ -56,12 +103,20 @@ class AppStore extends ChangeNotifier {
     await LocalDatabase.instance.updatePledge(updated);
     pledges = await LocalDatabase.instance.getPledges();
     notifyListeners();
+    if (updated.id != null) {
+      _mirror(() => api.updatePledge(updated.id!, {
+            'status': updated.status,
+            'title': updated.title,
+            'commitment': updated.commitment,
+          }));
+    }
   }
 
   Future<void> deletePledge(int id) async {
     await LocalDatabase.instance.deletePledge(id);
     pledges = await LocalDatabase.instance.getPledges();
     notifyListeners();
+    _mirror(() => api.deletePledge(id));
   }
 
   Future<void> toggleChallenge(int id) async {
@@ -69,6 +124,7 @@ class AppStore extends ChangeNotifier {
     c.done = !c.done;
     await LocalDatabase.instance.setChallengeDone(id, c.done);
     notifyListeners();
+    _mirror(() => api.setActivity(id, c.done));
   }
 
   Future<void> addNote(String title, String body) async {
@@ -94,6 +150,7 @@ class AppStore extends ChangeNotifier {
     await LocalDatabase.instance.addQuizResult(QuizResult(score: score, total: total, takenAt: LocalDatabase.now()));
     quizResults = await LocalDatabase.instance.getQuizResults();
     notifyListeners();
+    _mirror(() => api.submitQuizResult(score, total));
   }
 }
 

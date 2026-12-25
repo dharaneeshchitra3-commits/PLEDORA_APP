@@ -29,7 +29,7 @@ abstract final class SeedData {
     'Customs': 'I pledge to uphold one meaningful community custom and explain its value to a friend.',
   };
 
-  static const List<CulturalResource> resources = [
+  static final List<CulturalResource> resources = [
     CulturalResource(id: 1, category: 'Traditional Arts', title: 'Handloom & Weaving', summary: 'Interlaced stories in every thread.', detail: 'Handloom weaving carries region-specific motifs, natural dyes and loom techniques that have been passed down for centuries. Supporting artisan cooperatives keeps these skills viable.', region: 'South Asia', icon: IconName.palette),
     CulturalResource(id: 2, category: 'Traditional Arts', title: 'CLASSICAL DANCE FORMS', summary: 'Movement as living scripture.', detail: 'Classical dances encode mythology, rhythm and discipline through mudras and footwork. Attending performances and mentoring students sustains the lineage.', region: 'India', icon: IconName.palette),
     CulturalResource(id: 3, category: 'Languages', title: 'Oral Storytelling', summary: 'The library that never wrote itself down.', detail: 'Folk songs, ballads and proverbs preserve ecological knowledge and community memory. Recording elders creates a lasting archive for future generations.', region: 'Worldwide', icon: IconName.language),
@@ -56,6 +56,28 @@ abstract final class SeedData {
     QuizQuestion('How can an individual support traditional artisans?', ['Buy mass-produced copies only', 'Ignore local crafts', 'Purchase directly and share their work', 'Remove motifs from context'], 2, 'Direct patronage and respectful sharing sustain artisan livelihoods.'),
     QuizQuestion('What makes a heritage monument "living"?', ['It is locked away', 'It remains part of community life and memory', 'It has no visitors', 'It is newly built'], 1, 'Living heritage sites continue to serve and mean something to communities.'),
   ];
+
+  static void mergeRemoteResources(List<dynamic> remote) {
+    for (final item in remote) {
+      if (item is! Map) continue;
+      final id = int.tryParse('${item['id']}');
+      if (id == null || id > resources.length) continue;
+      final title = '${item['title'] ?? ''}';
+      if (title.isEmpty) continue;
+      final idx = resources.indexWhere((r) => r.id == id);
+      if (idx < 0) continue;
+      final existing = resources[idx];
+      resources[idx] = CulturalResource(
+        id: existing.id,
+        category: '${item['category'] ?? existing.category}',
+        title: title,
+        summary: '${item['summary'] ?? existing.summary}',
+        detail: '${item['detail'] ?? existing.detail}',
+        region: '${item['region'] ?? existing.region}',
+        icon: existing.icon,
+      );
+    }
+  }
 
   static IconData iconFor(IconName name) {
     switch (name) {
