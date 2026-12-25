@@ -1,0 +1,16 @@
+{
+  "offline_pack": "PLEDORA Cultural Resources",
+  "version": "1.0.0",
+  "note": "Bundled with the app so all cultural resources, saved pledges, notes, bookmarks and quiz history work without internet.",
+  "categories": ["Traditional Arts", "Languages", "Festivals", "Monuments", "Food", "Customs"],
+  "resources": [
+    {"id": 1, "category": "Traditional Arts", "title": "Handloom & Weaving", "summary": "Interlaced stories in every thread."},
+    {"id": 2, "category": "Traditional Arts", "title": "Classical Dance Forms", "summary": "Movement as living scripture."},
+    {"id": 3, "category": "Languages", "title": "Oral Storytelling", "summary": "The library that never wrote itself down."},
+    {"id": 4, "category": "Languages", "title": "Mother Tongue Revival", "summary": "A language is a worldview."},
+    {"id": 5, "category": "Festivals", "title": "Harvest & Seasonal Festivals", "summary": "Gratitude mapped to the calendar."},
+    {"id": 6, "category": "Monuments", "title": "Living Heritage Sites", "summary": "Stone that remembers."},
+    {"id": 7, "category": "Food", "title": "Ancestral Kitchens", "summary": "Recipes as heirlooms."},
+    {"id": 8, "category": "Customs", "title": "Rites of Welcome", "summary": "Hospitality as a cultural signature."}
+  ]
+}

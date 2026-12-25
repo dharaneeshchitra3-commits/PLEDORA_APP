@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/app_config.dart';
 import '../data/app_store.dart';
+import '../widgets/offline_status_pill.dart';
 import 'dashboard_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -54,7 +55,10 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_index])),
+      appBar: AppBar(
+        title: Text(_titles[_index]),
+        actions: [Padding(padding: const EdgeInsets.only(right: 12), child: OfflineStatusPill(store: widget.store))],
+      ),
       body: IndexedStack(index: _index, children: widget.pages),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _index,
