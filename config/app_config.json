@@ -1,0 +1,9 @@
+{
+  "app_name": "PLEDORA",
+  "domain": "Culture & Heritage",
+  "topic": "Cultural Preservation Pledge",
+  "public_api_base_url": "https://pledora-api.onrender.com/api",
+  "localhost_api_base_url": "http://127.0.0.1:8080/api",
+  "use_local_backend": false,
+  "offline_first": true
+}
