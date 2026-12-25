@@ -6,9 +6,19 @@ import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/app_shell.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/pledge_hub_screen.dart';
+import 'screens/pledge_taker_screen.dart';
+import 'screens/challenges_screen.dart';
+import 'screens/resources_screen.dart';
+import 'screens/my_pledges_screen.dart';
+import 'screens/reference_screen.dart';
+import 'screens/quiz_screen.dart';
+import 'screens/profile_screen.dart';
 
 const String kAppName = AppConfig.appName;
 const String kAppTagline = AppConfig.tagline;
+
+final AppStore appStore = AppStore();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,7 +37,24 @@ class PledoraApp extends StatelessWidget {
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
       home: const PledoraEntry(),
-      routes: {'/pledge-taker': (_) => const _ComingSoon(title: 'Take a Pledge')},
+      onGenerateRoute: (settings) {
+        final store = appStore;
+        switch (settings.name) {
+          case '/pledge-taker':
+            return MaterialPageRoute(
+              builder: (_) => PledgeTakerScreen(
+                store: store,
+                initialCategory: settings.arguments as String?,
+              ),
+            );
+          case '/reference':
+            return MaterialPageRoute(builder: (_) => ReferenceScreen(store: store));
+          case '/quiz':
+            return MaterialPageRoute(builder: (_) => QuizScreen(store: store));
+          default:
+            return null;
+        }
+      },
     );
   }
 }
@@ -40,7 +67,7 @@ class PledoraEntry extends StatefulWidget {
 }
 
 class _PledoraEntryState extends State<PledoraEntry> {
-  final AppStore store = AppStore();
+  final AppStore store = appStore;
   bool _ready = false;
 
   @override
@@ -53,9 +80,7 @@ class _PledoraEntryState extends State<PledoraEntry> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_ready) {
-      return SplashScreen(onReady: () => setState(() => _ready = true));
-    }
+    if (!_ready) return SplashScreen(onReady: () => setState(() => _ready = true));
     return _GuestGate(store: store);
   }
 }
@@ -67,36 +92,92 @@ class _GuestGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WelcomeScreen(
-      onContinue: () {
-        final tab = ValueNotifier<int>(0);
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (_) => AppShell(
-              store: store,
-              tabNotifier: tab,
-              pages: [
-                DashboardScreen(store: store, onNavigate: (i) => tab.value = i),
-                const _ComingSoon(title: 'Pledges'),
-                const _ComingSoon(title: 'Challenges'),
-                const _ComingSoon(title: 'Resources'),
-                const _ComingSoon(title: 'Profile'),
-              ],
+    return AppStoreScope(
+      store: store,
+      child: WelcomeScreen(
+        onContinue: () {
+          final tab = ValueNotifier<int>(0);
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (_) => AppStoreScope(
+                store: store,
+                child: PledoraHome(store: store, tab: tab),
+              ),
             ),
-          ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class PledoraHome extends StatelessWidget {
+  final AppStore store;
+  final ValueNotifier<int> tab;
+
+  const PledoraHome({super.key, required this.store, required this.tab});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: tab,
+      builder: (context, index, _) {
+        return AppShell(
+          store: store,
+          tabNotifier: tab,
+          initialTab: index,
+          pages: [
+            DashboardScreen(store: store, onNavigate: (i) => tab.value = i),
+            _PledgesTab(store: store, tab: tab),
+            ChallengesScreen(store: store),
+            ResourcesScreen(store: store),
+            ProfileScreen(store: store, tabNotifier: tab),
+          ],
         );
       },
     );
   }
 }
 
-class _ComingSoon extends StatelessWidget {
-  final String title;
+class _PledgesTab extends StatefulWidget {
+  final AppStore store;
+  final ValueNotifier<int> tab;
 
-  const _ComingSoon({super.key, required this.title});
+  const _PledgesTab({required this.store, required this.tab});
+
+  @override
+  State<_PledgesTab> createState() => _PledgesTabState();
+}
+
+class _PledgesTabState extends State<_PledgesTab> with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(length: 2, vsync: this);
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: Text('$title — coming in next milestone'));
+    return Column(
+      children: [
+        TabBar(
+          controller: _tabs,
+          indicatorColor: AppColors.gold,
+          labelColor: AppColors.deepMaroon,
+          tabs: const [Tab(text: 'Take a Pledge'), Tab(text: 'My Pledges')],
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabs,
+            children: [
+              PledgeHubScreen(store: widget.store, tabNotifier: widget.tab),
+              MyPledgesScreen(store: widget.store),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }

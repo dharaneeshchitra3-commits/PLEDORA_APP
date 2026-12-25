@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/app_config.dart';
 import '../data/app_store.dart';
+import '../models/models.dart';
 
 class ChallengesScreen extends StatelessWidget {
   final AppStore store;

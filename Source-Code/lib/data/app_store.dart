@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import '../models/models.dart';
 import 'local_database.dart';
 import 'seed_data.dart';
@@ -94,4 +95,12 @@ class AppStore extends ChangeNotifier {
     quizResults = await LocalDatabase.instance.getQuizResults();
     notifyListeners();
   }
+}
+
+class AppStoreScope extends InheritedNotifier<AppStore> {
+  const AppStoreScope({super.key, required AppStore store, required super.child})
+      : super(notifier: store);
+
+  static AppStore of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppStoreScope>()!.notifier!;
 }

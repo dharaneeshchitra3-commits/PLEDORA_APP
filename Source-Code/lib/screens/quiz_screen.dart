@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/app_config.dart';
 import '../data/app_store.dart';
 import '../data/seed_data.dart';
+import '../models/models.dart';
 
 class QuizScreen extends StatefulWidget {
   final AppStore store;
