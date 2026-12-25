@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core/app_config.dart';
 import 'core/app_theme.dart';
+import 'core/responsive.dart';
 import 'data/app_store.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -41,16 +42,14 @@ class PledoraApp extends StatelessWidget {
         final store = appStore;
         switch (settings.name) {
           case '/pledge-taker':
-            return MaterialPageRoute(
-              builder: (_) => PledgeTakerScreen(
-                store: store,
-                initialCategory: settings.arguments as String?,
-              ),
+            return FadeSlideRoute(
+              settings: settings,
+              page: PledgeTakerScreen(store: store, initialCategory: settings.arguments as String?),
             );
           case '/reference':
-            return MaterialPageRoute(builder: (_) => ReferenceScreen(store: store));
+            return FadeSlideRoute(settings: settings, page: ReferenceScreen(store: store));
           case '/quiz':
-            return MaterialPageRoute(builder: (_) => QuizScreen(store: store));
+            return FadeSlideRoute(settings: settings, page: QuizScreen(store: store));
           default:
             return null;
         }
@@ -127,11 +126,11 @@ class PledoraHome extends StatelessWidget {
           tabNotifier: tab,
           initialTab: index,
           pages: [
-            DashboardScreen(store: store, onNavigate: (i) => tab.value = i),
-            _PledgesTab(store: store, tab: tab),
-            ChallengesScreen(store: store),
-            ResourcesScreen(store: store),
-            ProfileScreen(store: store, tabNotifier: tab),
+            ResponsiveCenter(child: DashboardScreen(store: store, onNavigate: (i) => tab.value = i)),
+            ResponsiveCenter(child: _PledgesTab(store: store, tab: tab)),
+            ResponsiveCenter(child: ChallengesScreen(store: store)),
+            ResponsiveCenter(child: ResourcesScreen(store: store)),
+            ResponsiveCenter(child: ProfileScreen(store: store, tabNotifier: tab)),
           ],
         );
       },

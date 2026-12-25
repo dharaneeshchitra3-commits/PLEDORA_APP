@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_config.dart';
+import '../core/responsive.dart';
 import '../data/app_store.dart';
 import '../data/seed_data.dart';
 import '../widgets/heritage_banner.dart';
@@ -53,7 +54,7 @@ class DashboardScreen extends StatelessWidget {
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
+              crossAxisCount: Responsive.gridColumns(context),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
               childAspectRatio: 1.45,
