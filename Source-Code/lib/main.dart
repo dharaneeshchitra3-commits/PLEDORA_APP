@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'core/app_config.dart';
 import 'core/app_theme.dart';
 import 'screens/splash_screen.dart';
+import 'screens/welcome_screen.dart';
 
 const String kAppName = AppConfig.appName;
 const String kAppTagline = AppConfig.tagline;
@@ -22,7 +23,11 @@ class PledoraApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      home: SplashScreen(onReady: () => Navigator.of(context).maybePop()),
+      home: SplashScreen(
+        onReady: () => Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => WelcomeScreen(onContinue: () => Navigator.of(context).maybePop())),
+        ),
+      ),
     );
   }
 }
