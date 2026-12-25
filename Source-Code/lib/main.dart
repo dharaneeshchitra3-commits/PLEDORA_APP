@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'core/app_config.dart';
+import 'core/app_theme.dart';
+import 'screens/splash_screen.dart';
 
-const String kAppName = 'PLEDORA';
-const String kAppTagline = 'Cultural Preservation Pledge';
+const String kAppName = AppConfig.appName;
+const String kAppTagline = AppConfig.tagline;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,22 +19,10 @@ class PledoraApp extends StatelessWidget {
     return MaterialApp(
       title: '$kAppName - $kAppTagline',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8C3B2B)),
-        useMaterial3: true,
-      ),
-      home: const PledoraBootstrap(),
-    );
-  }
-}
-
-class PledoraBootstrap extends StatelessWidget {
-  const PledoraBootstrap({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text(kAppName)),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system,
+      home: SplashScreen(onReady: () => Navigator.of(context).maybePop()),
     );
   }
 }
