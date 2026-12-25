@@ -4,6 +4,23 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4f3ffe2] - 2026-12-25 20:14:11 IST
+
+- **Progression**: `3acb7b5` --> `4f3ffe2`
+- **Old Commit Hash**: `3acb7b5`
+- **New Commit Hash**: `4f3ffe2`
+- **Timestamp (IST)**: `2026-12-25 20:14:11 IST`
+- **Commit Message**: `chore(template): merge Common-Template into PLEDORA_APP root`
+
+### Progression Summary
+Merged Common-Template contents into the PLEDORA_APP root repository.
+Removed the nested submodule reference and imported template scaffolding, agent wiring and changelog.
+
+### Keylogger Report
+No keylogger log recorded for this session.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
