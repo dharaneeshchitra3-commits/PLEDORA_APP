@@ -18,6 +18,13 @@
 **/keylogger/Windows/*.obj
 **/keylogger/Windows/*.pdb
 
+# Signing secrets and local run state
+*.jks
+**/android/key.properties
+**/scripts/.run/
+**/backend/*.db
+**/backend/pledora_backend.exe
+
 # OS noise
 .DS_Store
 Thumbs.db
