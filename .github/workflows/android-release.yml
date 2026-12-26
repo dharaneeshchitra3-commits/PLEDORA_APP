@@ -1,0 +1,115 @@
+name: Build and Release APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Source-Code
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.29.3'
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      - name: Prepare signing (from secrets)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        working-directory: .
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > Source-Code/android/app/pledora-release.jks
+          cat > Source-Code/android/key.properties <<EOF
+          storeFile=pledora-release.jks
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          EOF
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Copy APK to repo artifact name
+        working-directory: .
+        run: |
+          mkdir -p apk
+          cp Source-Code/build/app/outputs/flutter-apk/app-release.apk apk/PLEDORA-1.0.0.apk
+
+      - name: Compute download URL
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="latest"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "url=https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/PLEDORA-1.0.0.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Generate QR code for APK download URL
+        working-directory: .
+        run: |
+          python3 -m pip install --quiet qrcode[pil]
+          python3 - <<'PY'
+          import os, qrcode
+          url = os.environ["APK_URL"]
+          img = qrcode.make(url)
+          os.makedirs("docs", exist_ok=True)
+          img.save("docs/pledora_apk_qr.png")
+          with open("docs/APK_DOWNLOAD.md","w",encoding="utf-8") as f:
+              f.write("# PLEDORA APK Download\n\n")
+              f.write(f"- Direct APK URL: {url}\n")
+              f.write("- Scan `pledora_apk_qr.png` for the same URL.\n")
+          print(url)
+          PY
+        env:
+          APK_URL: ${{ steps.meta.outputs.url }}
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PLEDORA-APK
+          path: |
+            apk/PLEDORA-1.0.0.apk
+            docs/pledora_apk_qr.png
+            docs/APK_DOWNLOAD.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: PLEDORA ${{ steps.meta.outputs.tag }}
+          make_latest: true
+          generate_release_notes: true
+          files: |
+            apk/PLEDORA-1.0.0.apk
+            docs/pledora_apk_qr.png
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
